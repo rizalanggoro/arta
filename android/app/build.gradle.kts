@@ -12,7 +12,9 @@ plugins {
 android {
     namespace = "id.my.rizalanggoro.arta"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     sourceSets {
