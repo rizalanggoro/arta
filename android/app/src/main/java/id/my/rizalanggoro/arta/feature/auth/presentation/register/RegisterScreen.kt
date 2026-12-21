@@ -1,9 +1,14 @@
 package id.my.rizalanggoro.arta.feature.auth.presentation.register
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -27,19 +32,20 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import kotlinx.coroutines.flow.filterIsInstance
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ErrorColor = Color(0xFFE53935)
@@ -76,7 +82,6 @@ fun RegisterScreen(vm: RegisterVM = hiltViewModel()) {
         onChangePassword = vm::onPasswordChanged,
         onChangeConfirmPassword = vm::onConfirmPasswordChanged,
         onClickSubmit = vm::onRegisterClicked,
-        onClickLogin = { backStack.removeLastOrNull() },
         onClickBack = { backStack.removeLastOrNull() },
     )
 }
@@ -90,30 +95,59 @@ private fun Content(
     onChangePassword: (String) -> Unit = {},
     onChangeConfirmPassword: (String) -> Unit = {},
     onClickSubmit: () -> Unit = {},
-    onClickLogin: () -> Unit = {},
     onClickBack: () -> Unit = {},
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
         topBar = {
-            SmallTopAppBar(
-                title = "Registrasi",
+            GlassTopAppBar(
+                title = "",
+                expandable = false,
+                backdrop = backdrop,
                 navigationIcon = {
-                    IconButton(onClick = onClickBack) {
+                    GlassIconButton(onClick = onClickBack) {
                         Icon(
-                            MiuixIcons.Back,
+                            MiuixIcons.ChevronBackward,
                             null
                         )
                     }
                 },
             )
         },
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                when (uiState.isLoading) {
+                    true -> CircularProgressIndicator()
+
+                    else -> {
+                        Button(
+                            onClick = onClickSubmit,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColorsPrimary()
+                        ) {
+                            Text("Daftar")
+                        }
+                    }
+                }
+            }
+        },
         snackbarHost = { SnackbarHost(state = snackbarHostState) },
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
                 .padding(paddingValues)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -227,31 +261,6 @@ private fun Content(
                     }
                 }
             }
-
-            when (uiState.isLoading) {
-                true -> InfiniteProgressIndicator(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = MiuixTheme.colorScheme.primary
-                )
-
-                else -> Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Button(
-                        onClick = onClickSubmit,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColorsPrimary()
-                    ) {
-                        Text("Daftar")
-                    }
-
-                    TextButton(
-                        text = "Sudah punya akun? Masuk sekarang",
-                        onClick = onClickLogin,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
         }
     }
 }
@@ -273,6 +282,30 @@ private fun RegisterLoadingPreview() {
                 isLoading = true
             )
         )
+    }
+}
+
+@Preview(showBackground = true, group = "Register")
+@Composable
+private fun RegisterKeyboardPreview() {
+    ArtaMiuixTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f)) {
+                Content()
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+                    .background(MiuixTheme.colorScheme.surfaceContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Keyboard",
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
+        }
     }
 }
 
