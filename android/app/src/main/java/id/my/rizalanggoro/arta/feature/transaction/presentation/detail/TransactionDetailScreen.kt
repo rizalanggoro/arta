@@ -1,5 +1,6 @@
 package id.my.rizalanggoro.arta.feature.transaction.presentation.detail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,14 +38,16 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.More
@@ -85,19 +88,22 @@ private fun Content(
     onDelete: (DomainTransaction) -> Unit = {},
 ) {
     var showActions by remember { mutableStateOf(false) }
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = "Detail Transaksi",
+                expandable = false,
+                backdrop = backdrop,
                 navigationIcon = {
-                    IconButton(onClick = onClickBack) {
-                        Icon(MiuixIcons.Back, null)
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(MiuixIcons.ChevronBackward, null)
                     }
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { showActions = true }) {
+                        GlassIconButton(onClick = { showActions = true }) {
                             Icon(MiuixIcons.More, null)
                         }
 
@@ -152,9 +158,16 @@ private fun Content(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
+                .padding(bottom = paddingValues.calculateBottomPadding())
                 .verticalScroll(rememberScrollState())
-                .padding(paddingValues)
-                .padding(16.dp),
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = paddingValues.calculateTopPadding() + 16.dp,
+                    bottom = 16.dp
+                ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (transaction == null) {

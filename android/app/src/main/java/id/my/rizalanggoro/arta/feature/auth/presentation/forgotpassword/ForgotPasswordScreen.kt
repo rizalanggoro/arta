@@ -1,10 +1,13 @@
 package id.my.rizalanggoro.arta.feature.auth.presentation.forgotpassword
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,9 +19,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.my.rizalanggoro.arta.core.utils.LocalBackStack
 import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -40,14 +49,37 @@ private fun Content(
     isLoading: Boolean,
     onClickBack: () -> Unit,
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
-        topBar = { SmallTopAppBar(title = "Pemulihan Akun") }
+        topBar = {
+            GlassTopAppBar(
+                title = "Pemulihan Akun",
+                expandable = false,
+                backdrop = backdrop,
+                navigationIcon = {
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(
+                            MiuixIcons.ChevronBackward,
+                            null
+                        )
+                    }
+                },
+            )
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(20.dp),
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
+                .padding(bottom = paddingValues.calculateBottomPadding())
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = paddingValues.calculateTopPadding() + 20.dp,
+                    bottom = 20.dp
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(

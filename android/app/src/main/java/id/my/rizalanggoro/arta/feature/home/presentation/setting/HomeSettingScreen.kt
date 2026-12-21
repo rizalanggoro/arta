@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeBottomPadding
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeTopPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -77,7 +79,12 @@ private fun Content(
     ArtaMiuixTheme {
         LazyColumn(
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = LocalHomeTopPadding.current + 16.dp,
+                bottom = LocalHomeBottomPadding.current + 16.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

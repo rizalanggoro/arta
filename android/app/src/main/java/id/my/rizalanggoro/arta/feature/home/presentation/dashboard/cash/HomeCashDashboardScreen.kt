@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeBottomPadding
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeTopPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,13 +95,15 @@ private fun Content(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             pullToRefreshState = pullToRefreshState,
+            contentPadding = PaddingValues(top = LocalHomeTopPadding.current),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(
+                    top = LocalHomeTopPadding.current,
                     start = 16.dp,
                     end = 16.dp,
-                    bottom = 96.dp,
+                    bottom = LocalHomeBottomPadding.current + 16.dp,
                 ),
             ) {
                 item {

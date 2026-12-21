@@ -1,5 +1,6 @@
 package id.my.rizalanggoro.arta.feature.gold.presentation.tax
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,16 +34,18 @@ import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -96,16 +99,19 @@ private fun Content(
     onClickRetry: () -> Unit = {},
 ) {
     var actionPreference by remember { mutableStateOf<DtoGoldTaxPreference?>(null) }
+    val backdrop = rememberLayerBackdrop()
 
     ArtaMiuixTheme {
         Scaffold(
             topBar = {
-                SmallTopAppBar(
+                GlassTopAppBar(
                     title = "Pajak Emas",
+                    expandable = false,
+                    backdrop = backdrop,
                     navigationIcon = {
-                        IconButton(onClick = onClickBack) {
+                        GlassIconButton(onClick = onClickBack) {
                             Icon(
-                                MiuixIcons.Back,
+                                MiuixIcons.ChevronBackward,
                                 null,
                             )
                         }
@@ -150,12 +156,13 @@ private fun Content(
                 else -> LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues),
+                        .layerBackdrop(backdrop)
+                        .background(MiuixTheme.colorScheme.surface),
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = 12.dp,
-                        bottom = 96.dp,
+                        top = paddingValues.calculateTopPadding() + 12.dp,
+                        bottom = paddingValues.calculateBottomPadding() + 96.dp,
                     ),
                 ) {
                     item {

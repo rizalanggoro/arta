@@ -1,5 +1,6 @@
 package id.my.rizalanggoro.arta.feature.gold.presentation.assethistory
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,15 +54,17 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import id.my.rizalanggoro.arta.shared.component.ErrorPlaceholder
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -91,13 +94,16 @@ private fun Content(
     onClickBack: () -> Unit = {},
 ) {
     ArtaMiuixTheme {
+        val backdrop = rememberLayerBackdrop()
         Scaffold(
             topBar = {
-                SmallTopAppBar(
+                GlassTopAppBar(
                     title = "Riwayat Aset Emas",
+                    expandable = false,
+                    backdrop = backdrop,
                     navigationIcon = {
-                        IconButton(onClick = onClickBack) {
-                            Icon(MiuixIcons.Back, null)
+                        GlassIconButton(onClick = onClickBack) {
+                            Icon(MiuixIcons.ChevronBackward, null)
                         }
                     },
                 )
@@ -137,7 +143,11 @@ private fun Content(
 
                 else -> AssetChart(
                     uiState = uiState,
-                    modifier = modifier.padding(innerPadding),
+                    modifier = modifier
+                        .layerBackdrop(backdrop)
+                        .background(MiuixTheme.colorScheme.surface)
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        .padding(top = innerPadding.calculateTopPadding()),
                     onSelectRange = onSelectRange,
                     onSelectMode = onSelectMode,
                 )

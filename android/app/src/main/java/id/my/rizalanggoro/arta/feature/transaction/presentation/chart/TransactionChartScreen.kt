@@ -60,14 +60,15 @@ import androidx.compose.ui.text.TextStyle
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -121,16 +122,19 @@ private fun Content(
     onClickBack: () -> Unit = {},
     onClickTransaction: (DomainTransaction) -> Unit = {},
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = when (type) {
                     "income" -> "Penggunaan Pemasukan"
                     else -> "Penggunaan Pengeluaran"
                 },
+                expandable = false,
+                backdrop = backdrop,
                 navigationIcon = {
-                    IconButton(onClick = onClickBack) {
-                        Icon(MiuixIcons.Back, null)
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(MiuixIcons.ChevronBackward, null)
                     }
                 }
             )
@@ -160,8 +164,11 @@ private fun Content(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .layerBackdrop(backdrop)
+                        .background(MiuixTheme.colorScheme.surface)
+                        .padding(bottom = paddingValues.calculateBottomPadding())
                         .verticalScroll(rememberScrollState())
-                        .padding(paddingValues),
+                        .padding(top = paddingValues.calculateTopPadding()),
                 ) {
                     when {
                         slices.isEmpty() -> EmptyPlaceholder(

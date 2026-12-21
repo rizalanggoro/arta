@@ -1,5 +1,6 @@
 package id.my.rizalanggoro.arta.feature.gold.presentation.detail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,17 +65,19 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.More
@@ -128,20 +131,23 @@ private fun Content(
     onSelectChartRange: (PriceRange) -> Unit = {},
 ) {
     var showActions by remember { mutableStateOf(false) }
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         snackbarHost = { SnackbarHost(state = snackbarHostState) },
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = "Detail Emas",
+                expandable = false,
+                backdrop = backdrop,
                 navigationIcon = {
-                    IconButton(onClick = onClickBack) {
-                        Icon(MiuixIcons.Back, null)
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(MiuixIcons.ChevronBackward, null)
                     }
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { showActions = true }) {
+                        GlassIconButton(onClick = { showActions = true }) {
                             Icon(MiuixIcons.More, null)
                         }
 
@@ -221,8 +227,11 @@ private fun Content(
             else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .layerBackdrop(backdrop)
+                    .background(MiuixTheme.colorScheme.surface)
+                    .padding(bottom = paddingValues.calculateBottomPadding())
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(top = paddingValues.calculateTopPadding()),
             ) {
                 // Hero: nilai jual saat ini
                 Card(

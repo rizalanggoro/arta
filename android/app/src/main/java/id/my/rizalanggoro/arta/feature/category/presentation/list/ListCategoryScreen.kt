@@ -41,17 +41,19 @@ import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.TabRow
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -89,16 +91,19 @@ private fun Content(
         else -> uiState.expenseCategories
     }
     var actionCategory by remember { mutableStateOf<DomainCategory?>(null) }
+    val backdrop = rememberLayerBackdrop()
 
     ArtaMiuixTheme {
         Scaffold(
             topBar = {
-                SmallTopAppBar(
+                GlassTopAppBar(
                     title = "Kelola Kategori",
+                    expandable = false,
+                    backdrop = backdrop,
                     navigationIcon = {
-                        IconButton(onClick = onClickBack) {
+                        GlassIconButton(onClick = onClickBack) {
                             Icon(
-                                MiuixIcons.Back,
+                                MiuixIcons.ChevronBackward,
                                 null,
                             )
                         }
@@ -120,7 +125,9 @@ private fun Content(
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .layerBackdrop(backdrop)
+                    .background(MiuixTheme.colorScheme.surface)
+                    .padding(bottom = paddingValues.calculateBottomPadding()),
             ) {
                 when {
                     uiState.isLoading -> {
@@ -156,7 +163,7 @@ private fun Content(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
-                                .padding(top = 16.dp)
+                                .padding(top = paddingValues.calculateTopPadding() + 16.dp)
                         )
 
                         LazyColumn(

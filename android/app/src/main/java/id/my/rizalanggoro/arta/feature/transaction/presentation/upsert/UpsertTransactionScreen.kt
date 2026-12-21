@@ -1,5 +1,6 @@
 package id.my.rizalanggoro.arta.feature.transaction.presentation.upsert
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,17 +43,19 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -118,17 +121,20 @@ private fun Content(
     onClickSubmit: () -> Unit = {},
     onClickBack: () -> Unit = {},
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = when {
                     uiState.isUpdate -> "Ubah Transaksi"
                     else -> "Tambah Transaksi"
                 },
+                expandable = false,
+                backdrop = backdrop,
                 navigationIcon = {
-                    IconButton(onClick = onClickBack) {
+                    GlassIconButton(onClick = onClickBack) {
                         Icon(
-                            MiuixIcons.Back, null
+                            MiuixIcons.ChevronBackward, null
                         )
                     }
                 },
@@ -139,10 +145,16 @@ private fun Content(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
+                .padding(bottom = paddingValues.calculateBottomPadding())
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = paddingValues.calculateTopPadding()
+                ),
         ) {
             Card(
                 modifier = Modifier.padding(top = 8.dp)

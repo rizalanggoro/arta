@@ -3,6 +3,8 @@ package id.my.rizalanggoro.arta.feature.home.presentation.transaction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeBottomPadding
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeTopPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -134,15 +136,19 @@ private fun Content(
             pullToRefreshState = pullToRefreshState,
             isRefreshing = uiState.isLoading && hasData,
             onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = LocalHomeTopPadding.current),
         ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    bottom = LocalHomeBottomPadding.current + 16.dp
+                ),
             ) {
                 stickyHeader {
                     Card(
                         modifier = Modifier
-                            .padding(top = 16.dp)
+                            .padding(top = LocalHomeTopPadding.current + 16.dp)
                             .padding(horizontal = 16.dp),
                         insideMargin = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     ) {

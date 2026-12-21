@@ -17,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeBottomPadding
+import id.my.rizalanggoro.arta.feature.home.presentation.home.LocalHomeTopPadding
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.my.rizalanggoro.arta.core.application.route.GoldRoute
 import id.my.rizalanggoro.arta.core.event.AppEvent
@@ -108,9 +111,14 @@ private fun Content(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
                 pullToRefreshState = pullToRefreshState,
+                contentPadding = PaddingValues(top = LocalHomeTopPadding.current),
             ) {
                 LazyColumn(
                     modifier = Modifier.padding(horizontal = 16.dp),
+                    contentPadding = PaddingValues(
+                        top = LocalHomeTopPadding.current + 16.dp,
+                        bottom = LocalHomeBottomPadding.current + 16.dp
+                    ),
                 ) {
                     item {
                         Card(

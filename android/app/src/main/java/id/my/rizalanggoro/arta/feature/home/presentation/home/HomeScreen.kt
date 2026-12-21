@@ -1,14 +1,25 @@
 package id.my.rizalanggoro.arta.feature.home.presentation.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -36,13 +47,16 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import top.yukonga.miuix.kmp.basic.Badge
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.NavigationBar
-import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassNavigationBar
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.BankCards
@@ -50,8 +64,12 @@ import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.GridView
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.menu.WindowIconCascadingDropdownMenu
+import top.yukonga.miuix.kmp.window.WindowCascadingListPopup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+val LocalHomeTopPadding = staticCompositionLocalOf<Dp> { 0.dp }
+
+val LocalHomeBottomPadding = staticCompositionLocalOf<Dp> { 0.dp }
 
 @Composable
 fun HomeScreen(
@@ -76,6 +94,7 @@ fun HomeScreen(
         uiState = uiState,
         onClickSelectWallet = { backStack.add(WalletRoute.Select) },
         homeBackStack = homeBackStack,
+        selectedRoute = homeBackStack?.lastOrNull(),
         onClickFab = {
             when (walletType) {
                 "cash_savings" -> backStack.add(TransactionRoute.Upsert())
@@ -103,6 +122,7 @@ private fun Content(
     uiState: HomeUiState = HomeUiState(),
     onClickSelectWallet: () -> Unit,
     homeBackStack: (NavBackStack<NavKey>)? = null,
+    selectedRoute: NavKey? = null,
     entryProvider: ((NavKey) -> NavEntry<NavKey>)? = null,
     onClickFab: () -> Unit = {},
     hasUpdate: Boolean = false,
@@ -111,26 +131,31 @@ private fun Content(
     onSelectGroupBy: (TransactionGroupType) -> Unit = {},
     onSelectTimeRange: (TransactionTimeRangeType) -> Unit = {},
 ) {
-    val lastDestination = homeBackStack?.lastOrNull()
+    val lastDestination = selectedRoute ?: homeBackStack?.lastOrNull()
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
                 title = uiState.selectedWallet?.name.let {
                     if (it != null && lastDestination != HomeRoute.Setting) it
                     else "Arta"
                 },
+                expandable = false,
+                backdrop = backdrop,
                 actions = {
-                    if (lastDestination == HomeRoute.ListTransaction)
+                    if (lastDestination == HomeRoute.ListTransaction) {
                         FilterMenuButton(
                             groupBy = filterGroupBy,
                             timeRange = filterTimeRange,
                             onSelectGroupBy = onSelectGroupBy,
                             onSelectTimeRange = onSelectTimeRange,
                         )
+                        Spacer(Modifier.width(8.dp))
+                    }
 
                     if (lastDestination != HomeRoute.Setting)
-                        IconButton(onClick = onClickSelectWallet) {
+                        GlassIconButton(onClick = onClickSelectWallet) {
                             Icon(
                                 MiuixIcons.BankCards,
                                 null
@@ -140,52 +165,81 @@ private fun Content(
             )
         },
         bottomBar = {
-            if (destinations.isNotEmpty() && homeBackStack != null)
-                NavigationBar {
-                    destinations.forEach { destination ->
-                        NavigationBarItem(
-                            selected = homeBackStack.lastOrNull() == destination.route,
-                            onClick = {
-                                homeBackStack.removeFirstOrNull()
-                                homeBackStack.add(destination.route)
-                            },
-                            icon = destination.icon,
-                            label = destination.label,
-                            badge = if (destination.route == HomeRoute.Setting && hasUpdate) ({
-                                Badge()
-                            }) else null
-                        )
+            if (destinations.isNotEmpty() && (homeBackStack != null || selectedRoute != null))
+                HomeNavigationBar(
+                    destinations = destinations,
+                    selectedRoute = lastDestination,
+                    hasUpdate = hasUpdate,
+                    backdrop = backdrop,
+                    onClickTrailingAction = if (lastDestination != HomeRoute.Setting) onClickFab else null,
+                    onSelectDestination = { route ->
+                        homeBackStack?.removeFirstOrNull()
+                        homeBackStack?.add(route)
                     }
-                }
-        },
-        floatingActionButton = {
-            if (lastDestination != HomeRoute.Setting) {
-                FloatingActionButton(onClick = onClickFab) {
-                    Icon(
-                        MiuixIcons.Add,
-                        contentDescription = null,
-                        tint = MiuixTheme.colorScheme.onPrimary
-                    )
-                }
-            }
+                )
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface),
         ) {
-            if (homeBackStack != null && entryProvider != null)
-                NavDisplay(
-                    backStack = homeBackStack,
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider
-                )
+            if (homeBackStack != null && entryProvider != null) {
+                CompositionLocalProvider(
+                    LocalHomeTopPadding provides paddingValues.calculateTopPadding(),
+                    LocalHomeBottomPadding provides paddingValues.calculateBottomPadding()
+                ) {
+                    NavDisplay(
+                        backStack = homeBackStack,
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = entryProvider
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun HomeNavigationBar(
+    destinations: List<HomeDestination>,
+    selectedRoute: NavKey?,
+    hasUpdate: Boolean,
+    backdrop: Backdrop?,
+    onClickTrailingAction: (() -> Unit)? = null,
+    onSelectDestination: (NavKey) -> Unit,
+) {
+    GlassNavigationBar(
+        items = destinations.map { destination ->
+            GlassNavigationItem(
+                icon = destination.icon,
+                label = destination.label,
+                badge = if (destination.route == HomeRoute.Setting && hasUpdate) ({
+                    Badge()
+                }) else null,
+            )
+        },
+        selectedIndex = destinations.indexOfFirst { it.route == selectedRoute }
+            .coerceAtLeast(0),
+        onSelect = { index -> onSelectDestination(destinations[index].route) },
+        backdrop = backdrop,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        trailingAction = onClickTrailingAction?.let { action ->
+            {
+                GlassIconButton(
+                    onClick = action,
+                    backdrop = backdrop,
+                    size = GlassNavigationBarDefaults.Height,
+                ) {
+                    Icon(MiuixIcons.Add, null)
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -195,8 +249,19 @@ private fun FilterMenuButton(
     onSelectGroupBy: (TransactionGroupType) -> Unit,
     onSelectTimeRange: (TransactionTimeRangeType) -> Unit,
 ) {
-    WindowIconCascadingDropdownMenu(
-        entries = listOf(
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        GlassIconButton(onClick = { expanded = true }) {
+            Icon(
+                MiuixIcons.Filter,
+                null
+            )
+        }
+
+        WindowCascadingListPopup(
+            show = expanded,
+            entries = listOf(
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
@@ -240,11 +305,8 @@ private fun FilterMenuButton(
                     ),
                 )
             ),
-        ),
-    ) {
-        Icon(
-            MiuixIcons.Filter,
-            null
+            ),
+            onDismissRequest = { expanded = false },
         )
     }
 }
@@ -294,6 +356,7 @@ private fun HomeCashPreview() {
     ArtaMiuixTheme {
         Content(
             destinations = walletDestinations("cash_savings"),
+            selectedRoute = HomeRoute.CashDashboard,
             onClickSelectWallet = {},
         )
     }
@@ -305,7 +368,57 @@ private fun HomeGoldPreview() {
     ArtaMiuixTheme {
         Content(
             destinations = walletDestinations("gold_savings"),
+            selectedRoute = HomeRoute.GoldDashboard,
             onClickSelectWallet = {},
         )
+    }
+}
+
+@Preview(showBackground = true, group = "Home")
+@Composable
+private fun HomeTransactionPreview() {
+    ArtaMiuixTheme {
+        Content(
+            destinations = walletDestinations("cash_savings"),
+            selectedRoute = HomeRoute.ListTransaction,
+            hasUpdate = true,
+            onClickSelectWallet = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, group = "HomeBottomBar")
+@Composable
+private fun HomeCashBottomBarPreview() {
+    ArtaMiuixTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Spacer(Modifier.weight(1f))
+            HomeNavigationBar(
+                destinations = walletDestinations("cash_savings"),
+                selectedRoute = HomeRoute.CashDashboard,
+                hasUpdate = true,
+                backdrop = null,
+                onClickTrailingAction = {},
+                onSelectDestination = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, group = "HomeBottomBar")
+@Composable
+private fun HomeGoldBottomBarPreview() {
+    ArtaMiuixTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Spacer(Modifier.weight(1f))
+            HomeNavigationBar(
+                destinations = walletDestinations("gold_savings"),
+                selectedRoute = HomeRoute.ListGold,
+                hasUpdate = false,
+                backdrop = null,
+                onClickTrailingAction = {},
+                onSelectDestination = {},
+            )
+        }
     }
 }
