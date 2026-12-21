@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.compose.shimmer)
     implementation(libs.vico.compose.m3)
     implementation(libs.miuix.ui)
+    implementation(libs.miuix.glass)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.preference)
 }

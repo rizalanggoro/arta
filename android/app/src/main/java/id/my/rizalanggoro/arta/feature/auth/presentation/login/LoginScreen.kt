@@ -1,9 +1,15 @@
 package id.my.rizalanggoro.arta.feature.auth.presentation.login
 
+import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -14,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -28,15 +35,21 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import kotlinx.coroutines.flow.filterIsInstance
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ErrorColor = Color(0xFFE53935)
@@ -45,6 +58,7 @@ private val ErrorColor = Color(0xFFE53935)
 fun LoginScreen(vm: LoginVM = hiltViewModel()) {
     val uiState by vm.uiState.collectAsState()
     val backStack = LocalBackStack.current
+    val context = LocalContext.current
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -72,6 +86,10 @@ fun LoginScreen(vm: LoginVM = hiltViewModel()) {
         onChangePassword = vm::onPasswordChanged,
         onClickSubmit = vm::onLoginClicked,
         onClickRegister = { backStack.add(AuthRoute.Register) },
+        onClickBack = {
+            if (backStack.size > 1) backStack.removeLastOrNull()
+            else (context as? Activity)?.finish()
+        },
     )
 }
 
@@ -83,12 +101,55 @@ private fun Content(
     onChangePassword: (String) -> Unit = {},
     onClickSubmit: () -> Unit = {},
     onClickRegister: () -> Unit = {},
+    onClickBack: () -> Unit = {},
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
         topBar = {
-            SmallTopAppBar(
-                title = "Masuk"
+            GlassTopAppBar(
+                title = "",
+                expandable = false,
+                backdrop = backdrop,
+                navigationIcon = {
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(
+                            MiuixIcons.ChevronBackward,
+                            null
+                        )
+                    }
+                },
             )
+        },
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                when (uiState.isLoading) {
+                    true -> CircularProgressIndicator()
+
+                    else -> {
+                        Button(
+                            onClick = onClickSubmit,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColorsPrimary()
+                        ) {
+                            Text("Masuk")
+                        }
+
+                        TextButton(
+                            text = "Belum punya akun? Daftar sekarang",
+                            onClick = onClickRegister,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
         },
         snackbarHost = {
             SnackbarHost(state = snackbarHostState)
@@ -97,8 +158,10 @@ private fun Content(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
                 .padding(it)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -163,31 +226,6 @@ private fun Content(
                     }
                 }
             }
-
-            when (uiState.isLoading) {
-                true -> InfiniteProgressIndicator(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = MiuixTheme.colorScheme.primary
-                )
-
-                else -> Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Button(
-                        onClick = onClickSubmit,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColorsPrimary()
-                    ) {
-                        Text("Masuk")
-                    }
-
-                    TextButton(
-                        text = "Belum punya akun? Daftar sekarang",
-                        onClick = onClickRegister,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
         }
     }
 }
@@ -209,6 +247,30 @@ private fun LoginLoadingPreview() {
                 isLoading = true
             )
         )
+    }
+}
+
+@Preview(showBackground = true, group = "Login")
+@Composable
+private fun LoginKeyboardPreview() {
+    ArtaMiuixTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f)) {
+                Content()
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+                    .background(MiuixTheme.colorScheme.surfaceContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Keyboard",
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
+        }
     }
 }
 
