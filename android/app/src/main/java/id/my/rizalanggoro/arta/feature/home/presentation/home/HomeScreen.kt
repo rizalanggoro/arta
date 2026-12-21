@@ -53,10 +53,15 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.BankCards
@@ -64,7 +69,6 @@ import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.GridView
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.window.WindowCascadingListPopup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val LocalHomeTopPadding = staticCompositionLocalOf<Dp> { 0.dp }
@@ -133,8 +137,11 @@ private fun Content(
 ) {
     val lastDestination = selectedRoute ?: homeBackStack?.lastOrNull()
     val backdrop = rememberLayerBackdrop()
+    var filterExpanded by remember { mutableStateOf(false) }
+    val filterAnchor = rememberGlassPopupAnchor()
 
-    Scaffold(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
         topBar = {
             GlassTopAppBar(
                 title = uiState.selectedWallet?.name.let {
@@ -146,10 +153,8 @@ private fun Content(
                 actions = {
                     if (lastDestination == HomeRoute.ListTransaction) {
                         FilterMenuButton(
-                            groupBy = filterGroupBy,
-                            timeRange = filterTimeRange,
-                            onSelectGroupBy = onSelectGroupBy,
-                            onSelectTimeRange = onSelectTimeRange,
+                            anchor = filterAnchor,
+                            onClick = { filterExpanded = true },
                         )
                         Spacer(Modifier.width(8.dp))
                     }
@@ -202,6 +207,27 @@ private fun Content(
             }
         }
     }
+
+    GlassIconDropdownMenu(
+            show = filterExpanded,
+            onDismissRequest = { filterExpanded = false },
+            anchor = filterAnchor,
+            anchorContent = {
+                Icon(
+                    MiuixIcons.Filter,
+                    null
+                )
+            },
+            backdrop = backdrop,
+            collapseOnSelection = true,
+            entries = filterEntries(
+                groupBy = filterGroupBy,
+                timeRange = filterTimeRange,
+                onSelectGroupBy = onSelectGroupBy,
+                onSelectTimeRange = onSelectTimeRange,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -244,24 +270,31 @@ private fun HomeNavigationBar(
 
 @Composable
 private fun FilterMenuButton(
+    anchor: GlassPopupAnchor,
+    onClick: () -> Unit,
+) {
+    GlassIconButton(
+        onClick = onClick,
+        modifier = Modifier.glassPopupAnchor(
+            anchor = anchor,
+            cornerRadius = 22.dp,
+            floating = true,
+        ),
+    ) {
+        Icon(
+            MiuixIcons.Filter,
+            null,
+            modifier = Modifier.glassPopupAnchorContent(anchor)
+        )
+    }
+}
+
+private fun filterEntries(
     groupBy: TransactionGroupType,
     timeRange: TransactionTimeRangeType,
     onSelectGroupBy: (TransactionGroupType) -> Unit,
     onSelectTimeRange: (TransactionTimeRangeType) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        GlassIconButton(onClick = { expanded = true }) {
-            Icon(
-                MiuixIcons.Filter,
-                null
-            )
-        }
-
-        WindowCascadingListPopup(
-            show = expanded,
-            entries = listOf(
+): List<DropdownEntry> = listOf(
             DropdownEntry(
                 items = listOf(
                     DropdownItem(
@@ -304,12 +337,8 @@ private fun FilterMenuButton(
                         ),
                     ),
                 )
-            ),
-            ),
-            onDismissRequest = { expanded = false },
-        )
-    }
-}
+            )
+            )
 
 private data class HomeDestination(
     val label: String,
