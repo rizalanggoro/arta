@@ -50,7 +50,7 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
+import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -213,7 +213,7 @@ private fun Content(
                 }
             }
 
-            TextField(
+            ArtaTextField(
                 value = uiState.description,
                 onValueChange = onDescriptionChanged,
                 label = "Catatan (opsional)",

@@ -31,7 +31,7 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
+import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -91,7 +91,7 @@ private fun Content(
             modifier = Modifier.padding(top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TextField(
+            ArtaTextField(
                 value = uiState.name,
                 onValueChange = onChangeName,
                 label = "Nama wallet",

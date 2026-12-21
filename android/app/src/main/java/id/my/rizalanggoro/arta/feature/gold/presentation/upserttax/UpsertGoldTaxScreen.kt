@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +32,7 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
+import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -100,11 +101,11 @@ private fun Content(
             modifier = Modifier.padding(top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TextField(
+            ArtaTextField(
                 value = carat,
-                onValueChange = {
-                    if (it.isValidInputNumber())
-                        onChangeCarat(it)
+                onValueChange = onChangeCarat,
+                inputTransformation = InputTransformation {
+                    if (!toString().isValidInputNumber()) revertAllChanges()
                 },
                 label = "Karat",
                 useLabelAsPlaceholder = true,
@@ -125,11 +126,11 @@ private fun Content(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextField(
+            ArtaTextField(
                 value = taxRate,
-                onValueChange = {
-                    if (it.isValidInputNumber())
-                        onChangeTaxRate(it)
+                onValueChange = onChangeTaxRate,
+                inputTransformation = InputTransformation {
+                    if (!toString().isValidInputNumber()) revertAllChanges()
                 },
                 label = "Rasio pajak (%)",
                 useLabelAsPlaceholder = true,

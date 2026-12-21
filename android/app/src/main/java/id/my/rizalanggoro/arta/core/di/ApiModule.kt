@@ -6,7 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import id.my.rizalanggoro.arta.core.data.AuthPrefs
 import id.my.rizalanggoro.arta.core.network.RetrofitProvider
-import id.my.rizalanggoro.arta.feature.auth.data.datasource.RemoteAuthDataSource
 import id.my.rizalanggoro.arta.feature.auth.data.repository.AuthRepositoryImpl
 import id.my.rizalanggoro.arta.feature.auth.domain.repository.AuthRepository
 import id.my.rizalanggoro.arta.openapi.apis.AuthApi
@@ -28,15 +27,10 @@ object ApiModule {
 
     @Provides
     @Singleton
-    fun provideRemoteAuthDataSource(authApi: AuthApi): RemoteAuthDataSource =
-        RemoteAuthDataSource(authApi)
-
-    @Provides
-    @Singleton
     fun provideAuthRepository(
-        remoteAuthDataSource: RemoteAuthDataSource,
+        authApi: AuthApi,
         authPrefs: AuthPrefs,
-    ): AuthRepository = AuthRepositoryImpl(remoteAuthDataSource, authPrefs)
+    ): AuthRepository = AuthRepositoryImpl(authApi, authPrefs)
 
     @Provides
     @Singleton

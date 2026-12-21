@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +47,7 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
+import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.BankCards
@@ -186,11 +187,11 @@ private fun Content(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column {
-                    TextField(
+                    ArtaTextField(
                         value = uiState.grams,
-                        onValueChange = {
-                            if (it.isValidInputNumber())
-                                onGramsChanged(it)
+                        onValueChange = onGramsChanged,
+                        inputTransformation = InputTransformation {
+                            if (!toString().isValidInputNumber()) revertAllChanges()
                         },
                         label = "Berat (gram)",
                         useLabelAsPlaceholder = true,
@@ -207,11 +208,11 @@ private fun Content(
                 }
 
                 Column {
-                    TextField(
+                    ArtaTextField(
                         value = uiState.price,
-                        onValueChange = {
-                            if (it.isValidInputNumber())
-                                onPriceChanged(it)
+                        onValueChange = onPriceChanged,
+                        inputTransformation = InputTransformation {
+                            if (!toString().isValidInputNumber()) revertAllChanges()
                         },
                         label = "Harga beli",
                         useLabelAsPlaceholder = true,
@@ -228,11 +229,11 @@ private fun Content(
                 }
 
                 Column {
-                    TextField(
+                    ArtaTextField(
                         value = uiState.carat,
-                        onValueChange = {
-                            if (it.isValidInputNumber())
-                                onCaratChanged(it)
+                        onValueChange = onCaratChanged,
+                        inputTransformation = InputTransformation {
+                            if (!toString().isValidInputNumber()) revertAllChanges()
                         },
                         label = "Karat",
                         useLabelAsPlaceholder = true,
@@ -248,7 +249,7 @@ private fun Content(
                     }
                 }
 
-                TextField(
+                ArtaTextField(
                     value = uiState.notes,
                     onValueChange = onNotesChanged,
                     label = "Catatan (opsional)",

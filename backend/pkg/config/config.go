@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 )
 
 // Config holds all configuration for the application
@@ -59,15 +60,16 @@ func New() *Config {
 
 // GetDatabaseURL returns the PostgreSQL connection string
 func (c *Config) GetDatabaseURL() string {
-	return fmt.Sprintf(
-		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable TimeZone=%s",
-		c.DBHost,
-		c.DBPort,
-		c.DBUser,
-		c.DBPassword,
-		c.DBName,
-		c.AppTimeZone,
-	)
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "host=%s port=%s user=%s", c.DBHost, c.DBPort, c.DBUser)
+	// Omit an empty password: in keyword DSN a bare "password= dbname=..."
+	// makes the pgx parser swallow the next token as the password value,
+	// silently dropping the database name.
+	if c.DBPassword != "" {
+		fmt.Fprintf(&sb, " password=%s", c.DBPassword)
+	}
+	fmt.Fprintf(&sb, " dbname=%s sslmode=disable TimeZone=%s", c.DBName, c.AppTimeZone)
+	return sb.String()
 }
 
 // getEnv gets an environment variable with a default value

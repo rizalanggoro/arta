@@ -34,7 +34,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
+import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -116,7 +116,7 @@ private fun Content(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextField(
+                    ArtaTextField(
                         value = uiState.email,
                         onValueChange = onChangeEmail,
                         label = "Alamat email",
@@ -140,7 +140,7 @@ private fun Content(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextField(
+                    ArtaTextField(
                         value = uiState.password,
                         onValueChange = onChangePassword,
                         label = "Kata sandi",
