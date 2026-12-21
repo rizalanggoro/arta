@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS public.transactions CASCADE;
+DROP TABLE IF EXISTS public.golds CASCADE;
+DROP TABLE IF EXISTS public.gold_tax_preferences CASCADE;
+DROP TABLE IF EXISTS public.gold_prices CASCADE;
+DROP TABLE IF EXISTS public.categories CASCADE;
+DROP TABLE IF EXISTS public.sessions CASCADE;
+DROP TABLE IF EXISTS public.wallets CASCADE;
+DROP TABLE IF EXISTS public.users CASCADE;
+DROP TABLE IF EXISTS public.fx_rates CASCADE;
+DROP TABLE IF EXISTS public.releases CASCADE;

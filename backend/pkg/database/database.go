@@ -1,16 +1,29 @@
 package database
 
 import (
+	"embed"
+	"errors"
 	"fmt"
 	"log"
+	"net"
+	"net/url"
 
 	"github.com/artafinance/backend/internal/model"
 	"github.com/artafinance/backend/pkg/config"
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	// "gorm.io/gorm/logger"
 )
+
+// baselineVersion is the squashed schema snapshot that replaced GORM AutoMigrate.
+const baselineVersion = 1
+
+//go:embed migrations/*.sql
+var migrationFS embed.FS
 
 var db *gorm.DB
 
@@ -35,8 +48,8 @@ func Initialize(cfg *config.Config) (*gorm.DB, error) {
 
 	log.Println("Database connection established")
 
-	// Auto migrate models
-	if err := runMigrations(db); err != nil {
+	// Run SQL migrations (golang-migrate), then data fixes and seeding
+	if err := runMigrations(cfg, db); err != nil {
 		return nil, fmt.Errorf("failed to run migrations: %w", err)
 	}
 
@@ -48,21 +61,56 @@ func GetDB() *gorm.DB {
 	return db
 }
 
-// runMigrations runs all database migrations
-func runMigrations(database *gorm.DB) error {
-	if err := database.AutoMigrate(
-		&model.User{},
-		&model.Wallet{},
-		&model.Session{},
-		&model.Category{},
-		&model.Transaction{},
-		&model.Gold{},
-		&model.GoldTaxPreference{},
-		&model.GoldPrice{},
-		&model.FxRate{},
-		&model.Release{},
-	); err != nil {
-		return err
+// migrateDSN builds the postgres URL expected by the golang-migrate driver.
+func migrateDSN(cfg *config.Config) string {
+	u := url.URL{
+		Scheme: "postgres",
+		Host:   net.JoinHostPort(cfg.DBHost, cfg.DBPort),
+		Path:   "/" + cfg.DBName,
+	}
+	if cfg.DBPassword != "" {
+		u.User = url.UserPassword(cfg.DBUser, cfg.DBPassword)
+	} else if cfg.DBUser != "" {
+		u.User = url.User(cfg.DBUser)
+	}
+	q := u.Query()
+	q.Set("sslmode", "disable")
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+
+// runMigrations applies pending SQL migrations, then runs data fixes and seeding
+func runMigrations(cfg *config.Config, database *gorm.DB) error {
+	src, err := iofs.New(migrationFS, "migrations")
+	if err != nil {
+		return fmt.Errorf("load migration source: %w", err)
+	}
+	m, err := migrate.NewWithSourceInstance("iofs", src, migrateDSN(cfg))
+	if err != nil {
+		return fmt.Errorf("open migrations: %w", err)
+	}
+	defer m.Close()
+
+	version, dirty, err := m.Version()
+	switch {
+	case dirty:
+		return fmt.Errorf("database migration dirty at version %d", version)
+	case errors.Is(err, migrate.ErrNilVersion):
+		// Databases created before golang-migrate already match the
+		// baseline schema (created by GORM AutoMigrate). Mark the
+		// baseline as applied instead of re-running its DDL.
+		if database.Migrator().HasTable(&model.User{}) {
+			log.Printf("existing database without migration history; baselining at version %d", baselineVersion)
+			if err := m.Force(baselineVersion); err != nil {
+				return fmt.Errorf("baseline existing database: %w", err)
+			}
+		}
+	case err != nil:
+		return fmt.Errorf("check migration version: %w", err)
+	}
+
+	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+		return fmt.Errorf("apply migrations: %w", err)
 	}
 
 	if err := backfillGoldCarat(database); err != nil {
