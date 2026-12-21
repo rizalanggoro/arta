@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.rizalanggoro.arta.core.data.SelectedWalletPrefs
+import id.my.rizalanggoro.arta.core.data.ThemePrefs
 import id.my.rizalanggoro.arta.core.extension.errorMessage
 import id.my.rizalanggoro.arta.feature.auth.domain.usecase.LoginUseCase
 import id.my.rizalanggoro.arta.openapi.apis.WalletApi
@@ -21,12 +22,17 @@ class LoginVM @Inject constructor(
     private val loginUseCase: LoginUseCase,
     private val walletApi: WalletApi,
     private val selectedWalletPrefs: SelectedWalletPrefs,
+    private val themePrefs: ThemePrefs,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     private val _event = MutableSharedFlow<LoginUiState.Event>()
     val event = _event.asSharedFlow()
+
+    fun onToggleTheme() {
+        themePrefs.saveDarkTheme(!themePrefs.isDarkTheme.value)
+    }
 
     fun onEmailChanged(value: String) {
         _uiState.update { it.copy(email = value, emailError = null) }

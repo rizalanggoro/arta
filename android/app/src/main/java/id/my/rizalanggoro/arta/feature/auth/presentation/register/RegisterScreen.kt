@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,6 +48,7 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ErrorColor = Color(0xFFE53935)
@@ -83,6 +86,7 @@ fun RegisterScreen(vm: RegisterVM = hiltViewModel()) {
         onChangeConfirmPassword = vm::onConfirmPasswordChanged,
         onClickSubmit = vm::onRegisterClicked,
         onClickBack = { backStack.removeLastOrNull() },
+        onToggleTheme = vm::onToggleTheme,
     )
 }
 
@@ -96,6 +100,7 @@ private fun Content(
     onChangeConfirmPassword: (String) -> Unit = {},
     onClickSubmit: () -> Unit = {},
     onClickBack: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
 ) {
     val backdrop = rememberLayerBackdrop()
     Scaffold(
@@ -108,6 +113,14 @@ private fun Content(
                     GlassIconButton(onClick = onClickBack) {
                         Icon(
                             MiuixIcons.ChevronBackward,
+                            null
+                        )
+                    }
+                },
+                actions = {
+                    GlassIconButton(onClick = onToggleTheme) {
+                        Icon(
+                            MiuixIcons.Theme,
                             null
                         )
                     }
@@ -146,8 +159,14 @@ private fun Content(
                 .fillMaxSize()
                 .layerBackdrop(backdrop)
                 .background(MiuixTheme.colorScheme.surface)
-                .padding(paddingValues)
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                .padding(bottom = paddingValues.calculateBottomPadding())
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = paddingValues.calculateTopPadding() + 16.dp,
+                    bottom = 16.dp
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

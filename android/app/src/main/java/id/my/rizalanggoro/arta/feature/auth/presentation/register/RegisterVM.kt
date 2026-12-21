@@ -3,6 +3,7 @@ package id.my.rizalanggoro.arta.feature.auth.presentation.register
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.my.rizalanggoro.arta.core.data.ThemePrefs
 import id.my.rizalanggoro.arta.feature.auth.domain.usecase.RegisterUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,12 +17,17 @@ import javax.inject.Inject
 @HiltViewModel
 class RegisterVM @Inject constructor(
     private val registerUseCase: RegisterUseCase,
+    private val themePrefs: ThemePrefs,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     private val _event = MutableSharedFlow<RegisterUiState.Event>()
     val event = _event.asSharedFlow()
+
+    fun onToggleTheme() {
+        themePrefs.saveDarkTheme(!themePrefs.isDarkTheme.value)
+    }
 
     fun onNameChanged(value: String) {
         _uiState.update { it.copy(name = value, nameError = null) }
