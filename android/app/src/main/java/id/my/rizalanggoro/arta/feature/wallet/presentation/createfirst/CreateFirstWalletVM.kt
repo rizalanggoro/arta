@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.rizalanggoro.arta.core.data.SelectedWalletPrefs
 import id.my.rizalanggoro.arta.core.data.AuthPrefs
+import id.my.rizalanggoro.arta.core.data.ThemePrefs
 import id.my.rizalanggoro.arta.core.extension.errorMessage
 import id.my.rizalanggoro.arta.openapi.apis.WalletApi
 import id.my.rizalanggoro.arta.openapi.models.WalletCreateWalletReq
@@ -21,6 +22,7 @@ class CreateFirstWalletVM @Inject constructor(
     private val walletApi: WalletApi,
     private val selectedWalletPrefs: SelectedWalletPrefs,
     private val authPrefs: AuthPrefs,
+    private val themePrefs: ThemePrefs,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CreateFirstWalletUiState())
     val uiState = _uiState.asStateFlow()
@@ -34,6 +36,10 @@ class CreateFirstWalletVM @Inject constructor(
 
     fun onChangeType(value: String) {
         _uiState.update { it.copy(type = value, typeError = null) }
+    }
+
+    fun onToggleTheme() {
+        themePrefs.saveDarkTheme(!themePrefs.isDarkTheme.value)
     }
 
     fun create() {

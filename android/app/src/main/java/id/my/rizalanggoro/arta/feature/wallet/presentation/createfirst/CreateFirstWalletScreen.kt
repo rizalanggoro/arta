@@ -1,10 +1,18 @@
 package id.my.rizalanggoro.arta.feature.wallet.presentation.createfirst
 
+import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -13,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,15 +34,23 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import kotlinx.coroutines.flow.filterIsInstance
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
 import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ErrorColor = Color(0xFFE53935)
@@ -42,6 +59,7 @@ private val ErrorColor = Color(0xFFE53935)
 fun CreateFirstWalletScreen(vm: CreateFirstWalletVM = hiltViewModel()) {
     val uiState by vm.uiState.collectAsState()
     val backStack = LocalBackStack.current
+    val context = LocalContext.current
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -66,6 +84,11 @@ fun CreateFirstWalletScreen(vm: CreateFirstWalletVM = hiltViewModel()) {
         onChangeName = vm::onChangeName,
         onChangeType = vm::onChangeType,
         onClickSubmit = vm::create,
+        onClickBack = {
+            if (backStack.size > 1) backStack.removeLastOrNull()
+            else (context as? Activity)?.finish()
+        },
+        onToggleTheme = vm::onToggleTheme,
     )
 }
 
@@ -76,19 +99,90 @@ private fun Content(
     onChangeName: (String) -> Unit = {},
     onChangeType: (String) -> Unit = {},
     onClickSubmit: () -> Unit = {},
+    onClickBack: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
 ) {
+    val backdrop = rememberLayerBackdrop()
     Scaffold(
         topBar = {
-            SmallTopAppBar(title = "Buat Dompet Pertama")
+            GlassTopAppBar(
+                title = "",
+                expandable = false,
+                backdrop = backdrop,
+                navigationIcon = {
+                    GlassIconButton(onClick = onClickBack) {
+                        Icon(
+                            MiuixIcons.ChevronBackward,
+                            null
+                        )
+                    }
+                },
+                actions = {
+                    GlassIconButton(onClick = onToggleTheme) {
+                        Icon(
+                            MiuixIcons.Theme,
+                            null
+                        )
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                when (uiState.isLoading) {
+                    true -> CircularProgressIndicator()
+
+                    else -> Button(
+                        onClick = onClickSubmit,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColorsPrimary()
+                    ) {
+                        Text("Simpan")
+                    }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(state = snackbarHostState) },
     ) { paddingValues ->
         Column(
             modifier = Modifier
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
+                .fillMaxSize()
+                .layerBackdrop(backdrop)
+                .background(MiuixTheme.colorScheme.surface)
+                .padding(bottom = paddingValues.calculateBottomPadding())
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = paddingValues.calculateTopPadding() + 16.dp,
+                    bottom = 16.dp
+                )
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Buat dompet pertama yang siap dipakai untuk uang dan emas.",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Pilih nama dan tipe wallet untuk mulai mencatat transaksi dan aset emasmu.",
+                    fontSize = 16.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(top = 16.dp)
+            ) {
                 ArtaTextField(
                     value = uiState.name,
                     onValueChange = onChangeName,
@@ -128,27 +222,6 @@ private fun Content(
                     Text(text = error, color = MiuixTheme.colorScheme.error, fontSize = 13.sp)
                 }
             }
-
-            when {
-                uiState.isLoading -> Box(
-                    modifier = Modifier
-                        .padding(top = 16.dp)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
-                }
-
-                else -> Button(
-                    onClick = onClickSubmit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    colors = ButtonDefaults.buttonColorsPrimary()
-                ) {
-                    Text("Simpan")
-                }
-            }
         }
     }
 }
@@ -162,6 +235,34 @@ private fun CreateFirstWalletPreview() {
                 type = "cash_savings"
             )
         )
+    }
+}
+
+@Preview(showBackground = true, group = "Wallet")
+@Composable
+private fun CreateFirstWalletKeyboardPreview() {
+    ArtaMiuixTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f)) {
+                Content(
+                    uiState = CreateFirstWalletUiState(
+                        type = "cash_savings"
+                    )
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+                    .background(MiuixTheme.colorScheme.surfaceContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Keyboard",
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
+        }
     }
 }
 
