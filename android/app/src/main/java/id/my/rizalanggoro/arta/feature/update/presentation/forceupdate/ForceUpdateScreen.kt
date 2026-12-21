@@ -1,5 +1,6 @@
-package id.my.rizalanggoro.arta.feature.update.presentation.check
+package id.my.rizalanggoro.arta.feature.update.presentation.forceupdate
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,18 +16,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import id.my.rizalanggoro.arta.core.utils.LocalBackStack
 import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
@@ -40,23 +42,23 @@ import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-fun CheckUpdateScreen(vm: CheckUpdateVM = hiltViewModel()) {
+fun ForceUpdateScreen(vm: ForceUpdateVM = hiltViewModel()) {
     val uiState by vm.uiState.collectAsState()
-    val backStack = LocalBackStack.current
+    val context = LocalContext.current
 
     Content(
         uiState = uiState,
         onClickCheck = vm::onCheckClicked,
         onClickDownload = vm::onDownloadClicked,
         onClickInstall = vm::onInstallClicked,
-        onClickBack = { backStack.removeLastOrNull() },
+        onClickBack = { (context as? Activity)?.finish() },
     )
 }
 
 @Composable
 private fun Content(
     modifier: Modifier = Modifier,
-    uiState: CheckUpdateUiState = CheckUpdateUiState(),
+    uiState: ForceUpdateUiState = ForceUpdateUiState(),
     onClickCheck: () -> Unit = {},
     onClickDownload: () -> Unit = {},
     onClickInstall: () -> Unit = {},
@@ -67,7 +69,7 @@ private fun Content(
         Scaffold(
             topBar = {
                 GlassTopAppBar(
-                    title = "Pembaruan",
+                    title = "",
                     expandable = false,
                     backdrop = backdrop,
                     navigationIcon = {
@@ -88,9 +90,25 @@ private fun Content(
                     .background(MiuixTheme.colorScheme.surface)
                     .padding(bottom = innerPadding.calculateBottomPadding())
                     .verticalScroll(rememberScrollState())
-                    .padding(top = innerPadding.calculateTopPadding()),
+                    .padding(top = innerPadding.calculateTopPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    Text(
+                        text = "Pembaruan wajib dipasang",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "Versi terbaru harus dipasang untuk melanjutkan menggunakan Arta.",
+                        fontSize = 16.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+
                 Card(
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
                 ) {
@@ -118,7 +136,7 @@ private fun Content(
                             .height(40.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+                        CircularProgressIndicator()
                     }
 
                     uiState.isDownloading -> {
@@ -163,14 +181,27 @@ private fun Content(
                     }
 
                     else -> {
-                        Button(
-                            onClick = onClickCheck,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         ) {
-                            Text("Periksa pembaruan")
+                            uiState.errorMessage?.let { error ->
+                                Text(
+                                    text = error,
+                                    fontSize = 13.sp,
+                                    color = MiuixTheme.colorScheme.error,
+                                )
+                            }
+                            Button(
+                                onClick = onClickCheck,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColorsPrimary(),
+                            ) {
+                                Text(
+                                    if (uiState.errorMessage != null) "Coba lagi"
+                                    else "Periksa pembaruan"
+                                )
+                            }
                         }
                     }
                 }
@@ -183,7 +214,7 @@ private fun Content(
 @Composable
 private fun Preview() {
     Content(
-        uiState = CheckUpdateUiState(
+        uiState = ForceUpdateUiState(
             currentVersion = "1.0",
             currentVersionCode = 1,
         )
@@ -194,7 +225,7 @@ private fun Preview() {
 @Composable
 private fun CheckingPreview() {
     Content(
-        uiState = CheckUpdateUiState(
+        uiState = ForceUpdateUiState(
             isChecking = true
         )
     )
@@ -204,7 +235,7 @@ private fun CheckingPreview() {
 @Composable
 private fun UpdateAvailablePreview() {
     Content(
-        uiState = CheckUpdateUiState(
+        uiState = ForceUpdateUiState(
             currentVersionCode = 1,
             latestVersionCode = 2,
             isUpdateAvailable = true,
@@ -217,7 +248,7 @@ private fun UpdateAvailablePreview() {
 @Composable
 private fun DownloadingPreview() {
     Content(
-        uiState = CheckUpdateUiState(
+        uiState = ForceUpdateUiState(
             currentVersionCode = 1,
             latestVersionCode = 2,
             isDownloading = true,
@@ -231,7 +262,7 @@ private fun DownloadingPreview() {
 @Composable
 private fun NoUpdatePreview() {
     Content(
-        uiState = CheckUpdateUiState(
+        uiState = ForceUpdateUiState(
             currentVersionCode = 2,
             latestVersionCode = 2,
             statusMessage = "Aplikasi sudah menggunakan versi terbaru",

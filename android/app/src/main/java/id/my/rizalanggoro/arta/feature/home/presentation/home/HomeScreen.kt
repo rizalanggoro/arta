@@ -35,7 +35,6 @@ import id.my.rizalanggoro.arta.core.application.route.TransactionRoute
 import id.my.rizalanggoro.arta.core.application.route.WalletRoute
 import id.my.rizalanggoro.arta.core.constant.TransactionGroupType
 import id.my.rizalanggoro.arta.core.constant.TransactionTimeRangeType
-import id.my.rizalanggoro.arta.core.event.AppEventBus
 import id.my.rizalanggoro.arta.core.utils.LocalBackStack
 import id.my.rizalanggoro.arta.feature.home.presentation.dashboard.cash.HomeCashDashboardScreen
 import id.my.rizalanggoro.arta.feature.home.presentation.dashboard.gold.HomeGoldDashboardScreen
@@ -44,7 +43,6 @@ import id.my.rizalanggoro.arta.feature.home.presentation.setting.HomeSettingScre
 import id.my.rizalanggoro.arta.feature.home.presentation.transaction.HomeTransactionScreen
 import id.my.rizalanggoro.arta.feature.transaction.presentation.action.TransactionFilterVM
 import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
-import top.yukonga.miuix.kmp.basic.Badge
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
@@ -116,7 +114,6 @@ fun HomeScreen(
             entry<HomeRoute.ListGold> { HomeGoldScreen() }
             entry<HomeRoute.Setting> { HomeSettingScreen() }
         },
-        hasUpdate = AppEventBus.updateEvent.collectAsState().value
     )
 }
 
@@ -129,7 +126,6 @@ private fun Content(
     selectedRoute: NavKey? = null,
     entryProvider: ((NavKey) -> NavEntry<NavKey>)? = null,
     onClickFab: () -> Unit = {},
-    hasUpdate: Boolean = false,
     filterGroupBy: TransactionGroupType = TransactionGroupType.CATEGORY,
     filterTimeRange: TransactionTimeRangeType = TransactionTimeRangeType.DAILY,
     onSelectGroupBy: (TransactionGroupType) -> Unit = {},
@@ -174,7 +170,6 @@ private fun Content(
                 HomeNavigationBar(
                     destinations = destinations,
                     selectedRoute = lastDestination,
-                    hasUpdate = hasUpdate,
                     backdrop = backdrop,
                     onClickTrailingAction = if (lastDestination != HomeRoute.Setting) onClickFab else null,
                     onSelectDestination = { route ->
@@ -234,7 +229,6 @@ private fun Content(
 private fun HomeNavigationBar(
     destinations: List<HomeDestination>,
     selectedRoute: NavKey?,
-    hasUpdate: Boolean,
     backdrop: Backdrop?,
     onClickTrailingAction: (() -> Unit)? = null,
     onSelectDestination: (NavKey) -> Unit,
@@ -244,9 +238,6 @@ private fun HomeNavigationBar(
             GlassNavigationItem(
                 icon = destination.icon,
                 label = destination.label,
-                badge = if (destination.route == HomeRoute.Setting && hasUpdate) ({
-                    Badge()
-                }) else null,
             )
         },
         selectedIndex = destinations.indexOfFirst { it.route == selectedRoute }
@@ -410,7 +401,6 @@ private fun HomeTransactionPreview() {
         Content(
             destinations = walletDestinations("cash_savings"),
             selectedRoute = HomeRoute.ListTransaction,
-            hasUpdate = true,
             onClickSelectWallet = {},
         )
     }
@@ -425,7 +415,6 @@ private fun HomeCashBottomBarPreview() {
             HomeNavigationBar(
                 destinations = walletDestinations("cash_savings"),
                 selectedRoute = HomeRoute.CashDashboard,
-                hasUpdate = true,
                 backdrop = null,
                 onClickTrailingAction = {},
                 onSelectDestination = {},
@@ -443,7 +432,6 @@ private fun HomeGoldBottomBarPreview() {
             HomeNavigationBar(
                 destinations = walletDestinations("gold_savings"),
                 selectedRoute = HomeRoute.ListGold,
-                hasUpdate = false,
                 backdrop = null,
                 onClickTrailingAction = {},
                 onSelectDestination = {},

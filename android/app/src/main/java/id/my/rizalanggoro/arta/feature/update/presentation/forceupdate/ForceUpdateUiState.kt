@@ -1,6 +1,6 @@
-package id.my.rizalanggoro.arta.feature.update.presentation.check
+package id.my.rizalanggoro.arta.feature.update.presentation.forceupdate
 
-data class CheckUpdateUiState(
+data class ForceUpdateUiState(
     val currentVersionCode: Int = 0,
     val currentVersion: String = "",
 

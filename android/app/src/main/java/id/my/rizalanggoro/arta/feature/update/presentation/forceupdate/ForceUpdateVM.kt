@@ -1,4 +1,4 @@
-package id.my.rizalanggoro.arta.feature.update.presentation.check
+package id.my.rizalanggoro.arta.feature.update.presentation.forceupdate
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
@@ -26,12 +26,12 @@ import java.io.FileOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
-class CheckUpdateVM @Inject constructor(
+class ForceUpdateVM @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val releaseApi: ReleaseApi,
 ) : ViewModel() {
     private val packageInstaller = context.packageManager.packageInstaller
-    private val _uiState = MutableStateFlow(CheckUpdateUiState())
+    private val _uiState = MutableStateFlow(ForceUpdateUiState())
     val uiState = _uiState.asStateFlow()
 
     fun onCheckClicked() = viewModelScope.launch {
@@ -285,6 +285,8 @@ class CheckUpdateVM @Inject constructor(
                 )
             }
         }
+
+        onCheckClicked()
     }
 
     private companion object {

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.rizalanggoro.arta.core.data.AuthPrefs
 import id.my.rizalanggoro.arta.core.data.ThemePrefs
-import id.my.rizalanggoro.arta.core.event.AppEventBus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,19 +30,16 @@ class HomeSettingVM @Inject constructor(
             combine(
                 authPrefs.currentSession,
                 themePrefs.isDarkTheme,
-                AppEventBus.updateEvent,
-            ) { session, isDarkTheme, hasUpdate ->
+            ) { session, isDarkTheme ->
                 HomeSettingUiState(
                     session = session,
                     isDarkTheme = isDarkTheme,
-                    hasUpdate = hasUpdate
                 )
             }.collect { state ->
                 _uiState.update {
                     it.copy(
                         session = state.session,
                         isDarkTheme = state.isDarkTheme,
-                        hasUpdate = state.hasUpdate
                     )
                 }
             }

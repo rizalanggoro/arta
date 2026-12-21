@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import id.my.rizalanggoro.arta.BuildConfig
 import id.my.rizalanggoro.arta.core.application.entry.authEntry
 import id.my.rizalanggoro.arta.core.application.entry.categoryEntry
 import id.my.rizalanggoro.arta.core.application.entry.goldEntry
@@ -31,10 +33,12 @@ import id.my.rizalanggoro.arta.core.application.entry.transactionEntry
 import id.my.rizalanggoro.arta.core.application.entry.walletEntry
 import id.my.rizalanggoro.arta.core.application.route.AuthRoute
 import id.my.rizalanggoro.arta.core.application.route.HomeRoute
+import id.my.rizalanggoro.arta.core.application.route.OtherRoute
 import id.my.rizalanggoro.arta.core.application.route.WalletRoute
 import id.my.rizalanggoro.arta.core.data.AuthPrefs
 import id.my.rizalanggoro.arta.core.data.SelectedWalletPrefs
 import id.my.rizalanggoro.arta.core.data.ThemePrefs
+import id.my.rizalanggoro.arta.core.event.AppEventBus
 import id.my.rizalanggoro.arta.core.utils.LocalBackStack
 import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import id.my.rizalanggoro.arta.shared.component.BottomSheetSceneStrategy
@@ -58,6 +62,15 @@ fun ComposeApp(
     }
 
     val backStack = rememberNavBackStack(startRoute)
+    val hasUpdate by AppEventBus.updateEvent.collectAsState()
+
+    LaunchedEffect(hasUpdate) {
+        if (hasUpdate && !BuildConfig.DEBUG && backStack.lastOrNull() == startRoute) {
+            backStack.clear()
+            backStack.add(OtherRoute.ForceUpdate)
+        }
+    }
+
     val bottomSheetStrategy = remember { BottomSheetSceneStrategy<NavKey>() }
     val dialogStrategy = remember { DialogSceneStrategy<NavKey>() }
 

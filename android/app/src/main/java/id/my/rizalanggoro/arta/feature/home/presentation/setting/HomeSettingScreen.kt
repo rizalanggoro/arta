@@ -25,12 +25,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import id.my.rizalanggoro.arta.core.application.route.AuthRoute
 import id.my.rizalanggoro.arta.core.application.route.CategoryRoute
 import id.my.rizalanggoro.arta.core.application.route.GoldRoute
-import id.my.rizalanggoro.arta.core.application.route.OtherRoute
 import id.my.rizalanggoro.arta.core.application.route.WalletRoute
 import id.my.rizalanggoro.arta.core.utils.LocalBackStack
 import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
-import top.yukonga.miuix.kmp.basic.Badge
-import top.yukonga.miuix.kmp.basic.BadgedBox
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
@@ -42,7 +39,6 @@ import top.yukonga.miuix.kmp.icon.extended.Contacts
 import top.yukonga.miuix.kmp.icon.extended.GridView
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Theme
-import top.yukonga.miuix.kmp.icon.extended.Update
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -60,7 +56,6 @@ fun HomeSettingScreen(
         onClickManageCategory = { backStack.add(CategoryRoute.List) },
         onClickManageWallet = { backStack.add(WalletRoute.List) },
         onClickManageGoldTax = { backStack.add(GoldRoute.ListTax) },
-        onClickUpdate = { backStack.add(OtherRoute.CheckUpdate) },
         onClickLogout = { backStack.add(AuthRoute.Logout) },
     )
 }
@@ -73,7 +68,6 @@ private fun Content(
     onClickManageWallet: () -> Unit = {},
     onClickManageCategory: () -> Unit = {},
     onClickManageGoldTax: () -> Unit = {},
-    onClickUpdate: () -> Unit = {},
     onClickLogout: () -> Unit = {},
 ) {
     ArtaMiuixTheme {
@@ -192,21 +186,6 @@ private fun Content(
             }
             item {
                 Card {
-                    ArrowPreference(
-                        title = "Pembaruan",
-                        summary = "Periksa dan unduh pembaruan aplikasi",
-                        startAction = {
-                            BadgedBox(
-                                badge = {
-                                    if (uiState.hasUpdate) Badge()
-                                },
-                                modifier = Modifier.padding(end = 8.dp)
-                            ) {
-                                Icon(MiuixIcons.Update, null)
-                            }
-                        },
-                        onClick = onClickUpdate,
-                    )
                     ArrowPreference(
                         title = "Keluar",
                         startAction = {

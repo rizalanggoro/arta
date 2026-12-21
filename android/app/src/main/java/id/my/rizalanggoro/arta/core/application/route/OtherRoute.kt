@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 object OtherRoute {
     @Serializable
-    data object CheckUpdate : NavKey
+    data object ForceUpdate : NavKey
 }
