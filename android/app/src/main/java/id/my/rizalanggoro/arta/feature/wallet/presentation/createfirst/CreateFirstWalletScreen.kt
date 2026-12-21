@@ -34,13 +34,13 @@ import id.my.rizalanggoro.arta.shared.component.ArtaMiuixTheme
 import kotlinx.coroutines.flow.filterIsInstance
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
 import id.my.rizalanggoro.arta.shared.component.ArtaTextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
@@ -51,6 +51,7 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Theme
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ErrorColor = Color(0xFFE53935)
@@ -211,13 +212,18 @@ private fun Content(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
-                TabRowWithContour(
-                    tabs = walletTypes.map { it.name },
-                    selectedTabIndex = walletTypes
-                        .indexOfFirst { it.value == uiState.type }
-                        .coerceAtLeast(0),
-                    onTabSelected = { index -> onChangeType(walletTypes[index].value) },
-                )
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        walletTypes.forEach { walletType ->
+                            RadioButtonPreference(
+                                title = walletType.name,
+                                selected = uiState.type == walletType.value,
+                                onClick = { onChangeType(walletType.value) },
+                                enabled = !uiState.isLoading,
+                            )
+                        }
+                    }
+                }
                 uiState.typeError?.let { error ->
                     Text(text = error, color = MiuixTheme.colorScheme.error, fontSize = 13.sp)
                 }
